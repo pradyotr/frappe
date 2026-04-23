@@ -509,6 +509,28 @@ class TestMisc(IntegrationTestCase):
 		roles = frappe.qb.from_(role).select(role.name)
 
 		self.assertEqual(set(users.run() + roles.run()), set((users + roles).run()))
+  
+	def test_apply_join_self_join_alias(self):
+		table = frappe.qb.DocType("User")
+		query = frappe.qb.from_(table)
+
+		from frappe.database.query import LinkTableField
+
+		link_field_1 = LinkTableField(
+			"User", "full_name", "User", "name"
+		)
+
+		link_field_2 = LinkTableField(
+			"User", "full_name", "User", "name"
+		)
+
+		query = link_field_1.apply_join(query)
+		query = link_field_2.apply_join(query)
+
+		joined_aliases = [join.item.alias for join in query._joins]
+
+		self.assertEqual(len(query._joins), 2)
+		self.assertEqual(len(joined_aliases), len(set(joined_aliases)))
 
 
 class TestOperatorIn(IntegrationTestCase):

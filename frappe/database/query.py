@@ -2085,6 +2085,13 @@ class LinkTableField(DynamicTableField):
 	def apply_join(self, query: QueryBuilder, engine: "Engine" = None) -> QueryBuilder:
 		table = frappe.qb.DocType(self.doctype)
 		main_table = frappe.qb.DocType(self.parent_doctype)
+		if table in query._from:
+			same_table_joins = sum(
+				1
+				for join in query._joins
+				if join.item._table_name == table._table_name and join.item._schema == table._schema
+			)
+			table.alias = f"{table._table_name}{same_table_joins + 1}"
 		if not query.is_joined(table):
 			query = query.left_join(table).on(table.name == getattr(main_table, self.link_fieldname))
 			if engine and engine.apply_permissions:
