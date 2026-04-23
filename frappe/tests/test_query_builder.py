@@ -516,13 +516,9 @@ class TestMisc(IntegrationTestCase):
 
 		from frappe.database.query import LinkTableField
 
-		link_field_1 = LinkTableField(
-			"User", "full_name", "User", "name"
-		)
+		link_field_1 = LinkTableField("User", "full_name", "User", "name")
 
-		link_field_2 = LinkTableField(
-			"User", "full_name", "User", "name"
-		)
+		link_field_2 = LinkTableField("User", "full_name", "User", "name")
 
 		query = link_field_1.apply_join(query)
 		query = link_field_2.apply_join(query)
